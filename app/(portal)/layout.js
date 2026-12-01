@@ -1,8 +1,52 @@
+"use client"
+
+import { useEffect } from "react"
+import { usePathname, useRouter } from "next/navigation"
+
 import { AppSidebar } from "@/components/app-shell/app-sidebar"
 import { SiteHeader } from "@/components/app-shell/site-header"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { useAuthSession, useIsHydrated } from "@/lib/auth-session"
+
+const publicRoutes = new Set([
+  "/login",
+  "/login-page",
+  "/forgot-password",
+  "/verify-otp",
+  "/reset-password",
+])
 
 export default function PortalLayout({ children }) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const isAuthenticated = useAuthSession()
+  const isHydrated = useIsHydrated()
+  const isPublicRoute = publicRoutes.has(pathname)
+  const isLoginRoute = pathname === "/login" || pathname === "/login-page"
+
+  useEffect(() => {
+    if (!isHydrated) {
+      return
+    }
+
+    if (isLoginRoute && isAuthenticated) {
+      router.replace("/")
+      return
+    }
+
+    if (!isPublicRoute && !isAuthenticated) {
+      router.replace("/login")
+    }
+  }, [isAuthenticated, isHydrated, isLoginRoute, isPublicRoute, router])
+
+  if (isPublicRoute) {
+    return children
+  }
+
+  if (!isHydrated || !isAuthenticated) {
+    return null
+  }
+
   return (
     <SidebarProvider>
       <AppSidebar />
