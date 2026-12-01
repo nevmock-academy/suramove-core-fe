@@ -1,0 +1,5 @@
+export const metadata = { title: "Pengaturan" }
+
+export default function SettingsPage() {
+  return <h1 className="text-2xl font-semibold">Pengaturan</h1>
+}
