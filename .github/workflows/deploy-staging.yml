@@ -1,0 +1,33 @@
+name: Deploy staging (FE)
+
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Deploy ke VPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -e
+            cd /opt/suramove-staging
+
+            # Kode FE di server = branch development di GitHub
+            git -C fe fetch origin development
+            git -C fe reset --hard origin/development
+
+            # docker-compose.yml dibuat oleh deploy BE → BE harus pernah deploy dulu
+            docker compose up -d --build fe
+            docker image prune -f
