@@ -1,14 +1,12 @@
 "use client"
 
 import {useState} from "react"
-import Link from "next/link"
 import {UserRound} from "lucide-react"
 
 export default function ProfilPage() {
     const [form, setForm] = useState({
-        name: "Nama Pengguna",
-        username: "username",
-        email: "email@example.com",
+        Username: "Nama Pengguna",
+        email: "user@gmail.com",
     })
 
     const handleChange = (e) => {
@@ -21,34 +19,18 @@ export default function ProfilPage() {
     const handleSubmit = (e) => {
         e.preventDefault()
         
-
+    }
     //API
 
-    alert("Profil berhasil diperbarui!")
-    }
-
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6 ">
+        <div className="flex h-full min-h-0 flex items-center justify-center bg-slate-50 p-6 ">
             <div className="relative w-full max-w-md pt-15">
-                <div className="absolute -top-0 left-1/2 -translate-x-1/2 z-10 w-30 h-30 rounded-full border-[5px] border-[#090e9b] bg-[#f1eaff] flex items-center justify-center">
-                    <UserRound size={48} strokewidth={2} ClassName="text-[#21134d]"/>
+                <div className="absolute -top-0 left-1/2 -translate-x-1/2 z-10 w-30 h-30 rounded-full border-[5px] border-[#090e9b] bg-[#f5f5ff] flex items-center justify-center">
+                    <UserRound size={48} strokeWidth={2} className="text-[#21134d]"/>
                 </div>
-                <div className="bg-[#090e9b] rounded-xl shadow-lg px-15 pt-17 pb-8">
+                <div className="w-full bg-[#090e9b] rounded-2xl shadow-lg shadow-[#000000]/30 px-5 sm:px-8 pt-16 pb-8">
                     <form onSubmit={handleSubmit}>
-                        <div className="mb-4">
-                            <label htmlFor="name" className="block text-white font-bold mb-2">
-                                Nama
-                            </label>
-                            <input
-                                type="text"
-                                id="name"
-                                name="name"
-                                value={form.name}
-                                onChange={handleChange}
-                                className="bg-[#f1eaff] text-[#21134d] placeholder:text-[#21134d] border border-[#21134d] rounded-lg py-2 px-13  focus:outline-none focus:ring-2 focus:ring-blue-500 "
-                            />
-                        </div>
-                        <div className="mb-4">
+                        <div className="w-full space-y-4">
                             <label htmlFor="username" className="block text-white font-bold mb-2">
                                 Username
                             </label>
@@ -56,12 +38,13 @@ export default function ProfilPage() {
                                 type="text"
                                 id="username"
                                 name="username"
-                                value={form.username}
+                                value={form.Username}
                                 onChange={handleChange}
-                                className="bg-[#f1eaff] text-[#21134d] placeholder:text-[#21134d] border border-[#21134d] rounded-lg py-2 px-13 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="block w-full box-border h-12 bg-[#f5f5ff] text-[#21134d] border border-[#21134d] rounded-xl shadow-lg shadow-[#000000]/20 px-4 text-left focus:outline-none focus:ring-2 focus:ring-blue-300"
                             />
                         </div>
-                        <div className="mb-4">
+                        
+                        <div className="w-full mt-4">
                             <label htmlFor="email" className="block text-white font-bold mb-2">
                                 Email
                             </label>
@@ -71,21 +54,23 @@ export default function ProfilPage() {
                                 name="email"
                                 value={form.email}
                                 onChange={handleChange}
-                                className="bg-[#f1eaff] text-[#21134d] placeholder:text-[#21134d] border border-[#21134d] rounded-lg py-2 px-13 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="block w-full box-border h-12 bg-[#f5f5ff] text-[#21134d] border border-[#21134d] rounded-xl shadow-lg shadow-[#000000]/20 px-4 text-left focus:outline-none focus:ring-2 focus:ring-blue-300"
                             />
                         </div>
+                        <div className="w-full flex justify-between mt-4">
                         <button
-                            type="submit"
-                            className="bg-[#f1eaff] text-[#21134d] font-bold py-2 px-4 rounded-lg hover:bg-[#e0d0ff] transition duration=300 mt-4"
-                        >
-                            Simpan Perubahan
-                        </button>
-                         <button
                             type="logout"
-                            className="bg-[#f1eaff] text-[#21134d] font-bold py-2 px-4 rounded-lg hover:bg-[#e0d0ff] transition duration=300 mt-4 ml-15"
+                            className="bg-[#f5f5ff] text-[#21134d] font-bold shadow-lg shadow-[#000000]/20 py-2 px-4 rounded-lg hover:bg-[#0000f0] hover:text-white transition duration=300 mt-4"
                         >
                             Logout
                         </button>
+                         <button
+                            type="back"
+                            className="bg-[#f5f5ff] text-[#21134d] font-bold shadow-lg shadow-[#000000]/20 py-2 px-4 rounded-lg hover:bg-[#0000f0] hover:text-white transition duration=300 mt-4"
+                        >
+                            Kembali
+                        </button>
+                        </div>
                     </form>
                 </div>
             </div>
