@@ -30,7 +30,7 @@ export default function PortalLayout({ children }) {
     }
 
     if (isLoginRoute && isAuthenticated) {
-      router.replace("/")
+      router.replace("/dashboard")
       return
     }
 
