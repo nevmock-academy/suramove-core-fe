@@ -25,6 +25,7 @@ export default function PortalLayout({ children }) {
   const isHydrated = useIsHydrated()
   const isPublicRoute = publicRoutes.has(pathname)
   const isLoginRoute = pathname === "/login" || pathname === "/login-page"
+  const isFixedPage = pathname === "/profil"
 
   useEffect(() => {
     if (!isHydrated) {
@@ -32,7 +33,7 @@ export default function PortalLayout({ children }) {
     }
 
     if (isLoginRoute && isAuthenticated) {
-      router.replace("/")
+      router.replace("/dashboard")
       return
     }
 
@@ -57,7 +58,9 @@ export default function PortalLayout({ children }) {
         {fullBleedRoutes.has(pathname) ? (
           children
         ) : (
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-6">{children}</div>
+          <div className={isFixedPage ? "mx-auto flex w-full max-w-6xl flex-1 min-h-0 flex-col overflow-hidden p-6" : "mx-auto flex w-full max-w-6xl flex-col gap-8 p-6"}>
+            {children}
+          </div>
         )}
       </SidebarInset>
     </SidebarProvider>
