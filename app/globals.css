@@ -139,3 +139,122 @@
     @apply bg-background text-foreground;
   }
 }
+
+.leaflet-container.cctv-map {
+  font-family: inherit;
+  background: var(--muted);
+}
+
+.cctv-marker {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cctv-marker-inner {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  border-radius: 9999px;
+  background: var(--marker-color);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.35);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.cctv-marker-inner svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cctv-marker:hover .cctv-marker-inner,
+.cctv-marker:focus-visible .cctv-marker-inner {
+  transform: scale(1.15);
+}
+
+.cctv-marker.is-selected .cctv-marker-inner {
+  transform: scale(1.3);
+  box-shadow:
+    0 0 0 5px color-mix(in oklab, var(--marker-color) 35%, transparent),
+    0 4px 12px rgb(15 23 42 / 0.4);
+}
+
+.leaflet-tooltip.cctv-tooltip,
+.mapboxgl-popup.cctv-popup .mapboxgl-popup-content {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+  font-family: inherit;
+  white-space: normal;
+}
+
+.mapboxgl-popup.cctv-popup .mapboxgl-popup-tip {
+  border-top-color: var(--popover);
+}
+
+.cctv-hover {
+  min-width: 12rem;
+}
+
+.cctv-hover-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.cctv-hover-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cctv-hover-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.cctv-hover-meta dt {
+  color: var(--muted-foreground);
+}
+
+.cctv-hover-meta dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cctv-hover-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+}
+
+.cctv-hover-cta {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.cctv-map-3d.is-rotating .mapboxgl-canvas-container {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cctv-marker-inner {
+    transition: none;
+  }
+}
