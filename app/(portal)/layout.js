@@ -16,6 +16,8 @@ const publicRoutes = new Set([
   "/reset-password",
 ])
 
+const fullBleedRoutes = new Set(["/pantau-cctv"])
+
 export default function PortalLayout({ children }) {
   const pathname = usePathname()
   const router = useRouter()
@@ -52,7 +54,11 @@ export default function PortalLayout({ children }) {
       <AppSidebar />
       <SidebarInset>
         <SiteHeader />
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-6">{children}</div>
+        {fullBleedRoutes.has(pathname) ? (
+          children
+        ) : (
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-6">{children}</div>
+        )}
       </SidebarInset>
     </SidebarProvider>
   )
