@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
@@ -13,6 +13,7 @@ const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 const iconCache = {}
+const emptySubscribe = () => () => {}
 
 function cctvIcon(cctv, isSelected) {
   const color = markerColorOf(cctv)
@@ -30,7 +31,14 @@ function cctvIcon(cctv, isSelected) {
   return iconCache[key]
 }
 
-export function CctvMap2D({
+export function CctvMap2D(props) {
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false)
+
+  if (!mounted) return <div className="h-full w-full bg-muted" />
+  return <CctvMap2DInner {...props} />
+}
+
+function CctvMap2DInner({
   cctvs,
   selectedCctv,
   onSelect,
@@ -41,6 +49,12 @@ export function CctvMap2D({
   onToggle3D,
 }) {
   const [map, setMap] = useState(null)
+
+  useEffect(() => {
+    return () => {
+      map?.remove()
+    }
+  }, [map])
 
   function fitAllCctv() {
     const bounds = boundsOf(cctvs)
@@ -62,32 +76,36 @@ export function CctvMap2D({
         zoomControl={false}
         className="cctv-map h-full w-full"
       >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution={OSM_ATTRIBUTION}
-          maxZoom={19}
-        />
+        {map ? (
+          <>
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution={OSM_ATTRIBUTION}
+              maxZoom={19}
+            />
 
-        <FlyToSelected cctv={selectedCctv} panelWidth={panelWidth} />
-        <ClickEmptyAreaToClear onClear={onClearSelection} />
-        <ResizeWithContainer />
+            <FlyToSelected cctv={selectedCctv} panelWidth={panelWidth} />
+            <ClickEmptyAreaToClear onClear={onClearSelection} />
+            <ResizeWithContainer />
 
-        {cctvs.map((cctv) => {
-          const isSelected = cctv.id === selectedCctv?.id
-          return (
-            <Marker
-              key={cctv.id}
-              position={[cctv.latitude, cctv.longitude]}
-              icon={cctvIcon(cctv, isSelected)}
-              zIndexOffset={isSelected ? 1000 : 0}
-              eventHandlers={{ click: () => onSelect(cctv.id) }}
-            >
-              <Tooltip direction="top" opacity={1} className="cctv-tooltip">
-                <div dangerouslySetInnerHTML={{ __html: hoverCardHtml(cctv) }} />
-              </Tooltip>
-            </Marker>
-          )
-        })}
+            {cctvs.map((cctv) => {
+              const isSelected = cctv.id === selectedCctv?.id
+              return (
+                <Marker
+                  key={cctv.id}
+                  position={[cctv.latitude, cctv.longitude]}
+                  icon={cctvIcon(cctv, isSelected)}
+                  zIndexOffset={isSelected ? 1000 : 0}
+                  eventHandlers={{ click: () => onSelect(cctv.id) }}
+                >
+                  <Tooltip direction="top" opacity={1} className="cctv-tooltip">
+                    <div dangerouslySetInnerHTML={{ __html: hoverCardHtml(cctv) }} />
+                  </Tooltip>
+                </Marker>
+              )
+            })}
+          </>
+        ) : null}
       </MapContainer>
 
       <MapControls

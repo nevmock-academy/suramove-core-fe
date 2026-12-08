@@ -1,23 +1,45 @@
-"use client"
+﻿"use client"
 
-import { PanelRightCloseIcon, PanelRightOpenIcon } from "lucide-react"
+import { PanelRightCloseIcon, MenuIcon } from "lucide-react"
 
 import { CctvDetail } from "@/components/cctv/cctv-detail"
 import { CctvList } from "@/components/cctv/cctv-list"
 
 export const PANEL_WIDTH = 364
 
-export function CctvPanel({ open, onOpenChange, selectedCctv, onClearSelection, ...listProps }) {
+export function CctvPanel({
+  open,
+  onOpenChange,
+  selectedCctv,
+  onClearSelection,
+  is3D,
+  can3D,
+  onToggle3D,
+  ...listProps
+}) {
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => onOpenChange(true)}
-        className="absolute top-3 right-3 z-[1000] flex items-center gap-2 rounded-lg border bg-background/90 px-3 py-2 text-xs font-medium shadow-md backdrop-blur"
-      >
-        <PanelRightOpenIcon className="size-4" />
-        Daftar CCTV
-      </button>
+      <div className="absolute right-3 bottom-8 z-[1000] flex flex-col items-end gap-2">
+        <button
+          type="button"
+          title={can3D ? (is3D ? "Ganti ke peta 2D" : "Ganti ke peta 3D") : "Mode 3D butuh NEXT_PUBLIC_MAPBOX_TOKEN di .env.local"}
+          aria-label={can3D ? (is3D ? "Ganti ke peta 2D" : "Ganti ke peta 3D") : "Mode 3D butuh token Mapbox"}
+          onClick={onToggle3D}
+          disabled={!can3D}
+          className="flex items-center justify-center rounded-lg border border-border bg-white px-4 py-4 text-xs font-medium text-foreground shadow-md transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-100"
+        >
+          <span className="text-[15px] font-bold">{is3D ? "2D" : "3D"}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenChange(true)}
+          aria-label="Buka panel CCTV"
+          className="flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-xs font-medium text-foreground shadow-md transition-colors hover:bg-muted"
+        >
+          <MenuIcon className="size-7" />
+        </button>
+      </div>
     )
   }
 

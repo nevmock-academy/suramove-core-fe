@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import { CctvPanel, PANEL_WIDTH } from "@/components/cctv/cctv-panel"
 import { CctvSummary } from "@/components/cctv/cctv-summary"
-import { CctvMap } from "@/components/map/cctv-map"
+import { CAN_USE_3D, CctvMap } from "@/components/map/cctv-map"
 import { useCctvList } from "@/features/cctv/hooks"
 import { useMap3D } from "@/hooks/use-map-3d"
 import { cctvLabel, hasRealCoordinate, markerColorOf } from "@/lib/cctv"
@@ -16,7 +16,7 @@ export function PantauCctvView() {
   const [selectedId, setSelectedId] = useState(null)
   const [search, setSearch] = useState("")
   const [colorFilter, setColorFilter] = useState("all")
-  const [panelOpen, setPanelOpen] = useState(true)
+  const [panelOpen, setPanelOpen] = useState(false)
   const searchRef = useRef(null)
 
   const keyword = search.trim().toLowerCase()
@@ -97,6 +97,9 @@ export function PantauCctvView() {
         onColorFilterChange={setColorFilter}
         onSelect={selectCctv}
         searchRef={searchRef}
+        is3D={is3D}
+        can3D={CAN_USE_3D}
+        onToggle3D={toggle3D}
       />
 
       {isError && (
