@@ -17,9 +17,9 @@ export function NavMain() {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
 
-  return navGroups.map((group) => (
-    <SidebarGroup key={group.label}>
-      <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+  return navGroups.map((group, index) => (
+    <SidebarGroup key={group.label ?? `group-${index}`}>
+      {group.label ? <SidebarGroupLabel>{group.label}</SidebarGroupLabel> : null}
       <SidebarMenu>
         {group.items.map((item) => (
           <SidebarMenuItem key={item.url}>

@@ -13,6 +13,7 @@ const FILTERS = [
   { color: "gray", label: "Offline" },
 ]
 
+
 export function CctvList({
   cctvs,
   totalCount,
@@ -36,9 +37,9 @@ export function CctvList({
 
   return (
     <>
-      <div className="space-y-2 border-b px-3 py-2.5">
+      <div className="bg-[#16048c]/100 space-y-2 border-b px-3 py-2.5 ">
         <div className="relative">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 " />
           <input
             ref={searchRef}
             type="search"
@@ -54,14 +55,14 @@ export function CctvList({
               type="button"
               aria-label="Hapus pencarian"
               onClick={() => onSearchChange("")}
-              className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+              className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-1 text-[#ffffff] hover:text-foreground"
             >
               <XIcon className="size-3.5" />
             </button>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1 ">
           {FILTERS.map((filter) => (
             <FilterChip
               key={filter.color}
@@ -72,18 +73,18 @@ export function CctvList({
             />
           ))}
           {cctvs.length !== totalCount && (
-            <span className="ml-auto font-mono text-[10px] text-muted-foreground">
+            <span className="ml-auto font-mono text-[10px] text-[#ffffff]">
               {cctvs.length}/{totalCount}
             </span>
           )}
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {isLoading && <p className="p-6 text-center text-xs text-muted-foreground">Memuat data CCTV...</p>}
+      <div className="min-h-0 flex-1 overflow-y-auto bg-[#16048c]/100">
+        {isLoading && <p className="p-6 text-center text-xs text-[#ffffff]">Memuat data CCTV...</p>}
 
         {!isLoading && cctvs.length === 0 && (
-          <p className="p-6 text-center text-xs text-muted-foreground">Data tidak ditemukan.</p>
+          <p className="p-6 text-center text-xs text-[#ffffff]">Data tidak ditemukan.</p>
         )}
 
         <ul className="space-y-1.5 p-2">

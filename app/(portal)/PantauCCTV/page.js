@@ -1,5 +1,8 @@
+import { PantauCctvView } from "./pantau-cctv-view"
+
 export const metadata = { title: "Pantau CCTV" }
+export const instant = false
 
 export default function PantauCCTVPage() {
-  return <h1 className="text-2xl font-semibold">Pantau CCTV</h1>
+  return <PantauCctvView />
 }
