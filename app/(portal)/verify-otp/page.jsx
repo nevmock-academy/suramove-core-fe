@@ -1,28 +1,15 @@
-
 "use client"
 
 import { useState, Suspense } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, ShieldCheck } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Field, FieldLabel } from "@/components/ui/field"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
-/*const API_URL = "http://139.190.103.103/api/v1/auth/verifyotp"
-const RESET_TOKEN_KEY = "suramove-password-reset-token"*/
-
-function getResetToken(data) {
-  return (
-    data?.resetToken ||
-    data?.reset_token ||
-    data?.data?.resetToken ||
-    data?.data?.reset_token ||
-    ""
-  )
-}
+import { Field, FieldLabel } from "@/components/ui/field"
+import { apiFetch } from "@/lib/api"
 
 function VerifyOTPForm() {
   const [otp, setOtp] = useState("")
@@ -30,9 +17,7 @@ function VerifyOTPForm() {
   const [loading, setLoading] = useState(false)
 
   const router = useRouter()
-  const searchParams = useSearchParams()
-
-  const email = searchParams.get("email") || ""
+  const email = typeof window !== "undefined" ? sessionStorage.getItem("resetEmail") : ""
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -50,18 +35,11 @@ function VerifyOTPForm() {
 
     setLoading(true)
 
-    /*try {
-      const response = await fetch(API_URL, {
+    try {
+      const response = await apiFetch("/auth/verifyotp", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "ngrok-skip-browser-warning": "true",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          email,
-          otp,
-        }),
+        skipAuth: true,
+        body: JSON.stringify({ email, otp }),
       })
 
       const data = await response.json().catch(() => ({}))
@@ -72,37 +50,22 @@ function VerifyOTPForm() {
         )
       }
 
-      const resetToken = getResetToken(data)
+      const resetToken = data.data?.reset_token || data.reset_token
 
-      if (resetToken) {
-        window.sessionStorage.setItem(RESET_TOKEN_KEY, resetToken)
-      } else {
-        window.sessionStorage.removeItem(RESET_TOKEN_KEY)
+      if (!resetToken) {
+        throw new Error("Token reset tidak ditemukan dalam response.")
       }
+
+      sessionStorage.setItem("resetToken", resetToken)
 
       router.push("/reset-password")
     } catch (err) {
       console.error("Verify OTP error:", err)
-
       setError(
         err instanceof TypeError
           ? "Tidak dapat terhubung ke server."
           : err.message
       )
-    } finally {
-      setLoading(false)
-    }
-  }*/
- try {
-      // verifikasi OTP tanpa API
-      if (otp === "123456") {
-        router.push("/reset-password")
-      } else {
-        setError("Kode OTP tidak valid. Gunakan 123456.")
-      }
-    } catch (err) {
-      console.error("Verify OTP error:", err)
-      setError("Terjadi kesalahan. Silakan coba lagi.")
     } finally {
       setLoading(false)
     }
@@ -114,35 +77,30 @@ function VerifyOTPForm() {
         <CardContent className="p-8">
           <div className="mb-8 flex flex-col items-center text-center">
             <h1 className="text-2xl font-bold text-[#0018A1]">
-              Verifikasi Kode OTP
+              Verifikasi OTP
             </h1>
-
             <p className="mt-2 text-sm text-gray-500">
-              Masukkan 6-digit kode OTP yang dikirim ke email anda :
+              Masukkan 6 digit kode yang kami kirimkan ke 
             </p>
-
             <p className="mt-1 font-medium text-[#0018A1]">
-              {email || "your email address"}
+              {email || "email tidak ditemukan"}
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <Field>
-              <FieldLabel htmlFor="otp" className="text-[#0018A1]">
-                Kode Verifikasi
-              </FieldLabel>
 
               <InputOTP
-  maxLength={6}
-  value={otp}
-  onChange={(value) => {
-    setOtp(value.replace(/\D/g, ""))
-    setError("")
-  }}
-  disabled={loading}
-  inputMode="numeric"
-  pattern="^[0-9]+$"
->
+                maxLength={6}
+                value={otp}
+                onChange={(value) => {
+                  setOtp(value.replace(/\D/g, ""))
+                  setError("")
+                }}
+                disabled={loading}
+                inputMode="numeric"
+                pattern="^[0-9]+$"
+              >
                 <InputOTPGroup className="mx-auto">
                   {Array.from({ length: 6 }, (_, index) => (
                     <InputOTPSlot
@@ -169,16 +127,6 @@ function VerifyOTPForm() {
               {loading ? "Memverifikasi..." : "Verifikasi Kode OTP"}
             </Button>
           </form>
-
-          <div className="mt-6 text-center">
-            <Link
-              href="/forgot-password"
-              className="inline-flex items-center gap-2 text-sm text-[#0018A1] hover:underline"
-            >
-              <ArrowLeft size={16} />
-              Kembali ke Halaman Lupa Kata Sandi
-            </Link>
-          </div>
         </CardContent>
       </Card>
     </div>

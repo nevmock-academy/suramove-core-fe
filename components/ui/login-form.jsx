@@ -2,22 +2,20 @@
 "use client"
 
 import { cn } from "cn"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { startAuthSession } from "@/lib/auth-session"
+import { apiFetch } from "@/lib/api"
 import Link from "next/link"
 import {
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-
-/*const API_URL = "http://139.190.103.103/api/v1/auth/login"*/
 
 export function LoginForm({ className, ...props }) {
   const [showPassword, setShowPassword] = useState(false)
@@ -26,6 +24,7 @@ export function LoginForm({ className, ...props }) {
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [isSuccess, setIsSuccess] = useState(false)
 
   const router = useRouter()
 
@@ -59,84 +58,49 @@ export function LoginForm({ className, ...props }) {
     return Object.keys(newErrors).length === 0
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault()
+  useEffect(() => {
+    if (isSuccess) {
+      window.location.href = "/dashboard"
+    }
+  }, [isSuccess])
 
+  async function handleSubmit(e) {
+    e.preventDefault()
     setServerError("")
-
     if (!validateForm()) return
-
     setIsLoading(true)
 
-    /*try {
-    
-      const response = await fetch(API_URL, {
+    try {
+      const res = await apiFetch("/auth/login", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "ngrok-skip-browser-warning": "true",
-      },
-      credentials: "include",
-      body: JSON.stringify({
-        email: email.trim(),
-        password,
-      }),
+      skipAuth: true,
+      body: JSON.stringify({ email: email.trim(), password }),
     })
 
-    let data = {}
+    const json = await res.json()
 
-    try {
-      data = await response.json()
-    } catch {
-      data = {}
+    if (!res.ok) {
+      throw new Error(json.message || "Email atau kata sandi salah.")
     }
 
-    if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
-        throw new Error("Email atau password salah.")
-      }
+    const token = json.data?.token
+    if (!token) throw new Error("Respons server tidak valid (token kosong).")
 
-      if (response.status === 429) {
-        throw new Error(
-          "Terlalu banyak percobaan login. Coba lagi nanti."
-        )
-      }
-
-      if (response.status >= 500) {
-        throw new Error(
-          "Server sedang mengalami gangguan. Coba lagi nanti."
-        )
-      }
-
-      throw new Error(
-        typeof data.message === "string"
-          ? data.message
-          : "Login gagal. Periksa kembali data kamu."
-      )
-    }
-    */
-
-    // Login tanpa API
-  try{
+    startAuthSession(token, json.data)
     
-startAuthSession()
+    setIsSuccess(true)
 
-router.replace("/dashboard")
-
- } catch (error) {
+    } catch (error) {
       console.error("Login error:", error)
-      setServerError(
-        error.message || "Terjadi kesalahan. Silakan coba lagi."
-      )
-    } finally {
+      setServerError(error.message || "Terjadi kesalahan. Silakan coba lagi.")
       setIsLoading(false)
     }
   }
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="mx-auto w-full max-w-md overflow-hidden ">
-        <CardContent className="mx-auto w-full grid p-0">
+      <Card className="mx-auto w-full max-w-md overflow-hidden">
+        <CardContent className="mx-auto grid w-full p-0">
           <form
             className="max-w-md p-6 md:p-8"
             onSubmit={handleSubmit}
@@ -144,8 +108,8 @@ router.replace("/dashboard")
           >
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold text-[#0018A1]">
-                  Selamat Datang di Suramove!
+                <h1 className="text-xl sm:text-2xl font-bold text-[#0018A1] whitespace-nowrap">
+                Selamat Datang di SURAMOVE
                 </h1>
 
                 <p className="text-balance text-muted-foreground">
@@ -166,7 +130,7 @@ router.replace("/dashboard")
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="contoh@gmail.com"
+                  placeholder="Masukkan email"
                   value={email}
                   onChange={(e) => handleEmailChange(e.target.value)}
                   disabled={isLoading}
@@ -195,7 +159,7 @@ router.replace("/dashboard")
                     id="password"
                     name="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Masukkan kata sandi anda"
+                    placeholder="Masukkan kata sandi"
                     value={password}
                     onChange={(e) =>
                       handlePasswordChange(e.target.value)
@@ -246,7 +210,7 @@ router.replace("/dashboard")
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="bg-[#0026ff] text-white hover:bg-[#0018A1]"
+                  className="bg-[#0018A1] text-white"
                 >
                   {isLoading ? "Sedang masuk..." : "Masuk"}
                 </Button>
@@ -255,16 +219,14 @@ router.replace("/dashboard")
               {/* FORGOT PASSWORD */}
               <Link
                 href="/forgot-password"
-                className="ml-auto text-sm underline-offset-2 hover:underline text-[#0018A1]"
+                className="ml-auto text-sm text-[#0018A1] underline-offset-2 hover:underline"
               >
-                Lupa password?
+                Lupa kata sandi?
               </Link>
             </FieldGroup>
           </form>
-
         </CardContent>
       </Card>
     </div>
   )
 }
-
