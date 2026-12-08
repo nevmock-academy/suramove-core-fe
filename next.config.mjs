@@ -3,6 +3,9 @@ const nextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  
+  allowedDevOrigins: ['192.168.1.13', 'localhost:3000'],
+
   turbopack: {
     rules: {
       "*.css": {
@@ -13,8 +16,14 @@ const nextConfig = {
   },
 
   async rewrites() {
-    const apiUrl = process.env.API_URL ?? "http://localhost:3001"
-    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }]
+    const apiUrl = process.env.API_URL ?? "http://139.190.103.103"
+    
+    return [
+      { 
+        source: "/api/:path*", 
+        destination: `${apiUrl}/api/v1/:path*` 
+      }
+    ]
   },
 }
 

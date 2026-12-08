@@ -1,21 +1,19 @@
-
 "use client"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Eye, EyeOff, Lock } from "lucide-react"
+import { Eye, EyeOff } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Field, FieldLabel } from "@/components/ui/field"
-
-/*const API_URL =
-  "http://139.190.103.103/api/v1/auth/resetpassword"
-const RESET_TOKEN_KEY = "suramove-password-reset-token"*/
+import { apiFetch } from "@/lib/api"
 
 export default function ResetPasswordPage() {
+  const [password, setPassword] = useState("")
+  const [passwordConfirmation, setPasswordConfirmation] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [error, setError] = useState("")
@@ -27,41 +25,34 @@ export default function ResetPasswordPage() {
     e.preventDefault()
     setError("")
 
-    const form = e.currentTarget
-    const password = form.password.value
-    const confirmPassword = form.confirmPassword.value
-
     if (password.length < 8) {
       setError("Password minimal 8 karakter.")
       return
     }
 
-    if (password !== confirmPassword) {
-      setError("Password tidak cocok.")
+    if (password !== passwordConfirmation) {
+      setError("Konfirmasi password tidak cocok.")
       return
     }
 
     setLoading(true)
 
-    /*try {
-      const resetToken = window.sessionStorage.getItem(RESET_TOKEN_KEY)
-      const headers = {
-        "Content-Type": "application/json",
-        "ngrok-skip-browser-warning": "true",
+    try {
+      const resetToken = sessionStorage.getItem("resetToken")
+
+      if (!resetToken) {
+        throw new Error("Sesi reset password tidak valid. Silakan ulangi proses.")
       }
 
-      if (resetToken) {
-        headers.Authorization = `Bearer ${resetToken}`
-      }
-
-      const response = await fetch(API_URL, {
+      const response = await apiFetch("/auth/resetpassword", {
         method: "POST",
-        headers,
-        credentials: "include",
+        skipAuth: true,
+        headers: {
+          Authorization: `Bearer ${resetToken}`,
+        },
         body: JSON.stringify({
           password,
-          confirmPassword,
-          ...(resetToken ? { resetToken } : {}),
+          password_confirmation: passwordConfirmation,
         }),
       })
 
@@ -69,34 +60,23 @@ export default function ResetPasswordPage() {
 
       if (!response.ok) {
         if (response.status === 401 || response.status === 403) {
-          window.sessionStorage.removeItem(RESET_TOKEN_KEY)
+          sessionStorage.removeItem("resetToken")
         }
-        throw new Error(
-          data.message || "Gagal memperbarui password."
-        )
+        throw new Error(data.message || "Gagal memperbarui password.")
       }
 
-      window.sessionStorage.removeItem(RESET_TOKEN_KEY)
-      router.replace("/login")
+      sessionStorage.removeItem("resetEmail")
+      sessionStorage.removeItem("forgotToken")
+      sessionStorage.removeItem("resetToken")
+
+      router.replace("/login?reset=success")
     } catch (err) {
       console.error("Reset password error:", err)
-
       setError(
         err instanceof TypeError
           ? "Tidak dapat terhubung ke server."
           : err.message
       )
-    } finally {
-      setLoading(false)
-    }
-  }*/
-
-  try {
-      // reset password tanpa API
-      router.replace("/login")
-    } catch (err) {
-      console.error("Reset password error:", err)
-      setError("Terjadi kesalahan. Silakan coba lagi.")
     } finally {
       setLoading(false)
     }
@@ -110,7 +90,6 @@ export default function ResetPasswordPage() {
             <h1 className="text-2xl font-bold text-[#0018A1]">
               Atur Ulang Kata Sandi
             </h1>
-
             <p className="mt-2 text-sm text-gray-500">
               Buat kata sandi baru untuk akun Anda.
             </p>
@@ -121,19 +100,18 @@ export default function ResetPasswordPage() {
               <FieldLabel htmlFor="password" className="text-[#0018A1]">
                 Kata Sandi Baru
               </FieldLabel>
-
               <div className="relative">
                 <Input
                   id="password"
                   name="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="Masukkan kata sandi baru"
-                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                   disabled={loading}
                   className="pr-10"
                 />
-
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -147,24 +125,23 @@ export default function ResetPasswordPage() {
 
             <Field>
               <FieldLabel
-                htmlFor="confirmPassword"
+                htmlFor="passwordConfirmation"
                 className="text-[#0018A1]"
               >
                 Konfirmasi Kata Sandi Baru
               </FieldLabel>
-
               <div className="relative">
                 <Input
-                  id="confirmPassword"
-                  name="confirmPassword"
+                  id="passwordConfirmation"
+                  name="passwordConfirmation"
                   type={showConfirm ? "text" : "password"}
-                  placeholder="Konfirmasi kata sandi baru"
-                  minLength={8}
+                  placeholder="Ulangi kata sandi baru"
+                  value={passwordConfirmation}
+                  onChange={(e) => setPasswordConfirmation(e.target.value)}
                   required
                   disabled={loading}
                   className="pr-10"
                 />
-
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
@@ -187,18 +164,9 @@ export default function ResetPasswordPage() {
               disabled={loading}
               className="w-full bg-[#0026ff] text-white hover:bg-[#0018A1]"
             >
-              {loading ? "Mengatur Ulang..." : "Atur Ulang Kata Sandi"}
+              {loading ? "Mengatur Ulang..." : "Simpan & masuk"}
             </Button>
           </form>
-
-          <div className="mt-6 text-center">
-            <Link
-              href="/login"
-              className="text-sm text-[#0018A1] hover:underline"
-            >
-              Kembali ke Halaman Masuk
-            </Link>
-          </div>
         </CardContent>
       </Card>
     </div>

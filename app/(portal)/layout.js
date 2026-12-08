@@ -21,8 +21,12 @@ const fullBleedRoutes = new Set(["/pantau-cctv"])
 export default function PortalLayout({ children }) {
   const pathname = usePathname()
   const router = useRouter()
-  const isAuthenticated = useAuthSession()
+  
+  const session = useAuthSession()
   const isHydrated = useIsHydrated()
+
+  const isAuthenticated = session?.isAuthenticated === true
+
   const isPublicRoute = publicRoutes.has(pathname)
   const isLoginRoute = pathname === "/login" || pathname === "/login-page"
   const isFixedPage = pathname === "/profil"
