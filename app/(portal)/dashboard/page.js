@@ -10,21 +10,15 @@ export const instant = false
 export default function DashboardPage() {
   return (
     <>
-      {/* HEADER DASHBOARD */}
       <div className="flex items-start justify-between gap-3 mb-6">
-
         <div className="flex-1 min-w-0">
-
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
-
             <span className="block sm:inline">
               Selamat Datang,
             </span>{" "}
-
             <span className="block sm:inline break-words">
               {currentUser.name} !
             </span>
-
           </h1>
 
           <p className="mt-2 text-sm sm:text-lg font-medium text-[#0505a6]">
@@ -33,10 +27,8 @@ export default function DashboardPage() {
               Kota Surakarta
             </span>
           </p>
-
         </div>
 
-        {/* TOMBOL PROFIL */}
         <Link
           href="/profil"
           className="
@@ -44,13 +36,11 @@ export default function DashboardPage() {
             rounded-md border border-slate-300
             bg-white px-3 sm:px-7 py-2
             text-xs font-medium text-slate-700
-            hover:bg-blue-50 transition
-          "
+            hover:bg-blue-50 transition"
         >
           <UserRound size={20} />
           Profil
         </Link>
-
       </div>
 
       <section className="grid grid-cols-4 gap-2 sm:gap-4">
@@ -67,5 +57,4 @@ export default function DashboardPage() {
         <StatCard label="Kategori Pelanggaran" />
       </section>
     </>
-  )
-}
+  )}

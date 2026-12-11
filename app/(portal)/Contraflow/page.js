@@ -1,5 +1,8 @@
-export const metadata = { title: "Contraflow" }
+import MonitoringCctv from "./monitoring-cctv"
 
-export default function ContraflowPage() {
-  return <h1 className="text-2xl font-semibold">Contraflow</h1>
+export const metadata = { title: "Contraflow" }
+export const instant = false
+
+export default function Contraflowpage() {
+  return <MonitoringCctv />
 }

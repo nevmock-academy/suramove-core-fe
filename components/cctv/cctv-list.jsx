@@ -7,6 +7,7 @@ import { MARKER_HEX } from "@/lib/constants"
 import { cctvLabel, hasRealCoordinate, isOnline, markerColorOf, statusOf } from "@/lib/cctv"
 
 const FILTERS = [
+
   { color: "all", label: "Semua" },
   { color: "green", label: "Lancar" },
   { color: "red", label: "Padat" },
@@ -105,19 +106,28 @@ function FilterChip({ color, label, active, onClick }) {
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] ${
+      style={{
+        color: "#ffffff",
+        WebkitTextFillColor: "#ffffff",
+      }}
+      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
         active
-          ? "border-primary bg-primary text-primary-foreground"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          ? "border-white/20 bg-white/15"
+          : "border-transparent hover:bg-white/10"
       }`}
     >
       {color !== "all" && (
-        <span className="size-2 rounded-full" style={{ backgroundColor: MARKER_HEX[color] }} />
+        <span
+          className="size-2 shrink-0 rounded-full"
+          style={{ backgroundColor: MARKER_HEX[color] }}
+        />
       )}
+
       {label}
     </button>
   )
 }
+
 
 function CctvListItem({ cctv, onSelect }) {
   const online = isOnline(cctv)
