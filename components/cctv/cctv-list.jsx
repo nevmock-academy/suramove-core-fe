@@ -45,7 +45,7 @@ export function CctvList({
             ref={searchRef}
             type="search"
             aria-label="Cari CCTV"
-            placeholder="Cari nama CCTV ( / )"
+            placeholder="Cari CCTV"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             onKeyDown={handleSearchKeyDown}

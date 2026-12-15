@@ -10,7 +10,7 @@ export default function FilterCctv({ cctvList = [], onApply }) {
   const [period, setPeriod] = useState("harian");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [month, setMonth] = useState("");
+  const [selectedMonth, setSelectedMonth] = useState("");
   const filteredCctv = cctvList.filter((item) =>
     item.name.toLowerCase().includes(search.toLowerCase()) &&
     !selectedIds.includes(item.id)
@@ -34,7 +34,7 @@ export default function FilterCctv({ cctvList = [], onApply }) {
       period,
       startDate,
       endDate,
-      month,
+      selectedMonth,
     });
   };
   return (
@@ -148,22 +148,37 @@ export default function FilterCctv({ cctvList = [], onApply }) {
           />
           Harian
         </label>
+
         {period === "harian" && (
-          <div className="mt-3 space-y-3">
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="w-full rounded-md border p-2 text-xs"
-            />
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="w-full rounded-md border p-2 text-xs"
-            />
+          <div className="mt-3 grid grid-cols-2 gap-2">
+
+            <div>
+              <label className="mb-1 block text-xs">
+                Tanggal Awal
+              </label>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full rounded-md border p-2 text-xs"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs">
+                Tanggal Akhir
+              </label>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full rounded-md border p-2 text-xs"
+              />
+            </div>
+
           </div>
         )}
+
         <label className="mt-4 flex items-center gap-2 text-sm">
           <input
             type="radio"
@@ -175,9 +190,9 @@ export default function FilterCctv({ cctvList = [], onApply }) {
         </label>
         {period === "bulanan" && (
           <input
-            type="month"
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
+            type="Month"
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
             className="mt-3 w-full rounded-md border p-2 text-sm"
           />
         )}
